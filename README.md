@@ -4,16 +4,16 @@ SatGate. AI within limits.
 
 An economic firewall for AI agents.
 
-This plugin connects Hermes to SatGate at https://mcp.satgate.io/mcp and adds the satgate-trading skill. SatGate sits between the agent and the broker. It enforces the owner's spending limits. Every order it allows or refuses gets a signed receipt.
+This plugin adds the satgate-trading skill. One Hermes command connects Hermes to SatGate at https://mcp.satgate.io/mcp. SatGate sits between the agent and the broker. It enforces the owner's spending limits. Every order it allows or refuses gets a signed receipt.
 
 ## What you get
 
-- The SatGate connection to https://mcp.satgate.io/mcp, signed in through Hermes's own OAuth. The plugin holds no token and no broker key.
+- The SatGate connection to https://mcp.satgate.io/mcp, added with one Hermes command and signed in through Hermes's own OAuth. The plugin holds no token and no broker key.
 - The satgate-trading skill: how caps, shared budgets, approvals and receipts work on Robinhood and Kalshi.
 
 ## What it does
 
-An agent signed in through this plugin can read and trade on the owner's Robinhood and Kalshi accounts, inside the limits the owner set. SatGate checks an order before it reaches the broker. A refused order is not sent. SatGate does not place an order on its own, and it does not hold the owner's trading money.
+An agent signed in this way can read and trade on the owner's Robinhood and Kalshi accounts, inside the limits the owner set. SatGate checks an order before it reaches the broker. A refused order is not sent. SatGate does not place an order on its own, and it does not hold the owner's trading money.
 
 ## What it does not do
 
@@ -32,9 +32,10 @@ It does not set limits. The owner sets them on the SatGate site. It sends no tel
 ```
 hermes plugins install satgate
 hermes plugins enable satgate
+hermes mcp add satgate --url https://mcp.satgate.io/mcp --auth oauth
 ```
 
-Hermes asks you to sign in to SatGate. Approve the connection there. The plugin does not contain a token.
+The last command asks you to sign in to SatGate. Approve the connection there. The plugin does not contain a token.
 
 ## Set limits
 
