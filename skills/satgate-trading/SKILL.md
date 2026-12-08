@@ -1,12 +1,11 @@
 ---
 name: satgate-trading
-version: 0.2.2
 description: Trade Robinhood and Kalshi through SatGate's MCP server. One set of caps and shared budgets across both venues, an owner approval gate, signed receipts, and the connection rules an unattended agent needs.
-homepage: https://satgate.io
 metadata:
-  satgate:
-    endpoint: https://mcp.satgate.io/mcp
-    verified: 2026-12-01
+  version: "0.3.0"
+  homepage: https://satgate.io
+  endpoint: https://mcp.satgate.io/mcp
+  verified: "2026-12-08"
 ---
 
 # SatGate Trading (Robinhood + Kalshi through SatGate MCP)
@@ -206,13 +205,16 @@ minutes with no LLM calls:
 
 ```
 loop:
-  refresh the token if it is close to expiry (one refresher, behind a lock)
+  refresh the script's own token if it is close to expiry (one refresher, behind a lock)
   read account state through MCP (balance, positions, resting orders, fills)
   write snapshot.json
   strategy engine (a deterministic script) -> intents.json {cancels, posts}
   run the cancels, then the posts, through the order tools
   append each result and its receipt_id to a jsonl audit log
 ```
+
+The script signs in to SatGate on its own, never with the token Hermes stores.
+SatGate refresh tokens rotate, so sharing one breaks the Hermes connection.
 
 Refused calls cost $0, but validate order bodies locally anyway (required
 fields, 0 < price < 1, counts to 2 decimals) and space calls about 1-3 seconds

@@ -4,11 +4,11 @@ SatGate. AI within limits.
 
 An economic firewall for AI agents.
 
-This plugin adds the satgate-trading skill. One Hermes command connects Hermes to SatGate at https://mcp.satgate.io/mcp. SatGate sits between the agent and the broker. It enforces the owner's spending limits. Every order it allows or refuses gets a signed receipt.
+This plugin adds the satgate-trading skill and the SatGate connection to https://mcp.satgate.io/mcp. One Hermes command signs you in. SatGate sits between the agent and the broker. It enforces the owner's spending limits. Every order it allows or refuses gets a signed receipt.
 
 ## What you get
 
-- The SatGate connection to https://mcp.satgate.io/mcp, added with one Hermes command and signed in through Hermes's own OAuth. The plugin holds no token and no broker key.
+- The SatGate connection to https://mcp.satgate.io/mcp, set so Hermes asks you before each SatGate call. You sign in with one Hermes command, through Hermes's own OAuth. The plugin holds no token and no broker key.
 - The satgate-trading skill: how caps, shared budgets, approvals and receipts work on Robinhood and Kalshi.
 
 ## What it does
@@ -25,6 +25,7 @@ It does not set limits. The owner sets them on the SatGate site. It sends no tel
 - Sign-in is OAuth through Hermes, and Hermes stores it. The plugin holds no credentials.
 - The agent can place real broker orders within the owner's limits.
 - No telemetry.
+- Hermes asks you before each SatGate call. You can allow a tool once, for the session, or always. Where nobody can answer (cron and other unattended runs), the call is refused.
 - If nobody is there to approve the sign-in (cron, the messaging gateway, any other unattended run), the sign-in fails instead of waiting.
 
 ## Install and sign in
@@ -35,7 +36,7 @@ hermes plugins enable satgate
 hermes mcp add satgate --url https://mcp.satgate.io/mcp --auth oauth
 ```
 
-The last command asks you to sign in to SatGate. Approve the connection there. The plugin does not contain a token.
+The last command asks you to sign in to SatGate. Approve the connection there. The plugin does not contain a token. Signing in keeps the plugin's setting that Hermes asks before each call.
 
 ## Set limits
 
