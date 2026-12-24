@@ -2,7 +2,7 @@
 name: satgate-trading
 description: Trade Robinhood and Kalshi through SatGate's MCP server. One set of caps and shared budgets across both venues, an owner approval gate, signed receipts, and the connection rules an unattended agent needs.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   homepage: https://satgate.io
   endpoint: https://mcp.satgate.io/mcp
   verified: "2026-12-08"
@@ -62,6 +62,10 @@ Design connections on purpose:
   change ends the current access token; the next refresh picks up the new
   rules (see below).
 
+If the approval page says "You're on the early-access list", this account can't
+connect Robinhood or Kalshi yet. Ask the owner to press Deny. SatGate emails
+them when they can connect. Then connect again.
+
 ## Connection lifecycle
 
 1. **One refresh token, one client.** Refresh tokens are single-use and rotate.
@@ -90,9 +94,9 @@ Design connections on purpose:
 - **Kalshi** orders count at the most they can cost: a bid counts
   count x price, an ask counts count x (1 - price).
 - **Robinhood** orders count by `dollar_amount`. An order by shares is accepted
-  only as a day limit buy (`quantity` x `limit_price`, `time_in_force: gfd`),
-  the one share order with a known ceiling. Run `satgate_check_order` to see
-  how any order will count.
+  only as a day limit order, buy or sell (`quantity` x `limit_price`,
+  `time_in_force: gfd`). Run `satgate_check_order` to see how any order will
+  count.
 - **Windows:** per order, per day and per week. The week runs Monday 00:00 to
   Monday 00:00, New York time unless the owner picks another zone. A
   connection's day and week caps, and any shared budget it belongs to, count
@@ -110,8 +114,8 @@ Design connections on purpose:
   is the smallest amount left on that window across every cap the check
   counted, and it does not say which cap. On an allowed check that figure
   already subtracts the order you are checking: add `cost_usd` back for what
-  is left now. On a blocked `order_limit` check, `left_usd` for the failing
-  window is what is left now.
+  is left now. On a blocked `daily_limit`, `weekly_limit` or `order_limit`
+  check, `left_usd` for the failing window is what is left now.
 - **Approval gate:** an order above the connection's ask-above amount is held.
   Nothing reaches the broker, and the answer gives an approval reference
   (`apr_` plus 24 hex characters). Approval does not place the order: resend
@@ -138,8 +142,8 @@ include spending by the other agents on the pool. On `satgate_get_limits`
 the entry is in `dollar_limits`. On `satgate_budget_check` it is in
 `spend_limits`.
 
-A pool that is used up refuses the order as `order_limit`. The sentence
-uses that pool's limit and what is left of it.
+A pool that is used up refuses the order as `daily_limit` or `weekly_limit`.
+The sentence uses that pool's limit and what is left of it.
 
 ## Tool contracts (checked 2026-12-01)
 
@@ -158,6 +162,13 @@ Kalshi:
   take `ticker`. `list_markets_by_series_or_event` takes exactly one of
   `series_ticker` or `event_ticker`, plus `status` (unopened, open, closed,
   settled), `cursor` and `limit`.
+- Your Kalshi account: `get_resting_orders` (still open), `get_past_orders`
+  (`status` is `canceled` or `executed`), `get_portfolio_fills`,
+  `get_portfolio_positions`, `get_portfolio_settlements` and
+  `get_portfolio_deposits`. All take `limit` and `cursor`. All but deposits
+  take `ticker`.
+- `get_event_by_ticker` takes `event_ticker`. `get_series_by_ticker` takes
+  `series_ticker`.
 - `get_portfolio_balance` and the other reads pass Kalshi's answer through
   unchanged; take units from Kalshi's docs.
 
@@ -195,6 +206,9 @@ field is `mcp:tools/call:` plus the tool name. `place_equity_order` and
 `place_crypto_order` are Robinhood. `create_order_v2` and `amend_order_v2`
 are Kalshi. The receipt does not name the shared budget.
 
+`satgate_get_receipt` with a `receipt_id` reads back a receipt of this
+connection, and the signed order receipt if there is one. It costs 0 credits.
+
 **Log `receipt_id` with every executed order.** It is the audit trail.
 
 ## The scripted-executor pattern (unattended trading)
@@ -223,8 +237,8 @@ apart: Kalshi rate-limits hard.
 Placing is the step that counts. `satgate_check_order` holds nothing, so two
 agents can both see room. Each cap is reserved in one step. If a later cap is
 already full, the earlier reservations are given back. The agent that loses
-gets a normal `order_limit` block. A refused order costs nothing from any cap
-and never reaches the venue, but it is still a call. Repeating it can be
+gets a normal limit block: `daily_limit`, `weekly_limit` or `order_limit`. A
+refused order costs nothing from any cap and never reaches the venue, but it is still a call. Repeating it can be
 refused as `rate_limited`.
 
 A scripted executor never retries a refused place call in the same cycle.
