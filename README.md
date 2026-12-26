@@ -38,6 +38,8 @@ hermes mcp add satgate --url https://mcp.satgate.io/mcp --auth oauth
 
 The last command asks you to sign in to SatGate. Approve the connection there. The plugin does not contain a token. Signing in keeps the plugin's setting that Hermes asks before each call.
 
+Then send your agent: "I approved it. Authorize the satgate MCP server with manage_connections, then run satgate_budget_check and tell me my limits."
+
 ## Set limits
 
 The owner sets services and caps on the SatGate site, when approving the connection and any time after. The plugin cannot change them. The skill lists the ready-made choices.
